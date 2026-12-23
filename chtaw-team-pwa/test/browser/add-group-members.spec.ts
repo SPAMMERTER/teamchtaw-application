@@ -5,7 +5,7 @@ for (const width of [320, 375, 430, 1440]) for (const theme of ["light", "dark"]
   test(`conversation adds existing users at ${width}px in ${theme}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await fixture(page, "ADMIN", theme);
-    const admin = { id: "fixture-account", firstName: "Mohamed", lastName: "Rami", role: "ADMIN", status: "APPROVED", email: "fixture@example.invalid", bio: "", joinedAt: "2026-01-01T10:00:00Z" };
+    const admin = { id: "fixture-account", firstName: "Sample", lastName: "User", role: "ADMIN", status: "APPROVED", email: "fixture@example.invalid", bio: "", joinedAt: "2026-01-01T10:00:00Z" };
     const candidate = { ...admin, id: "candidate", role: "USER", firstName: "Nadia", lastName: "Ben Ali", email: "nadia.long-email-address@example.invalid" };
     let group = { id: "fixture-group", name: "G1", description: "", color: "#be9af5", isGeneral: false, memberIds: [admin.id] };
     let additions = 0, creations = 0;
@@ -29,7 +29,7 @@ for (const width of [320, 375, 430, 1440]) for (const theme of ["light", "dark"]
     await dialog.getByRole("searchbox").fill("Ben Ali");
     await expect(dialog.getByText(candidate.email)).toBeVisible();
     await dialog.getByRole("searchbox").fill(candidate.email);
-    await expect(dialog.getByText("Mohamed Rami")).toHaveCount(0);
+    await expect(dialog.getByText("Sample User")).toHaveCount(0);
     expect(await dialog.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
     await dialog.screenshot({ path: test.info().outputPath("add-member.png") });
     await dialog.getByRole("button", { name: "Ajouter Nadia Ben Ali au groupe" }).click();

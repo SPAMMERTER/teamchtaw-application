@@ -10,7 +10,7 @@ for (const role of ["USER", "ADMIN", "COLLABORATOR"] as const) for (const width 
     const errors: string[] = []; page.on("pageerror", error => errors.push(error.message));
     await page.setViewportSize({ width, height: 900 });
     await fixture(page, role, theme, en ? "en" : "fr");
-    const me = { id: "fixture-account", firstName: "Mohamed", lastName: "Rami", role, bio: "" };
+    const me = { id: "fixture-account", firstName: "Sample", lastName: "User", role, bio: "" };
     const nadia = { id: "fixture-nadia", firstName: "Nadia", lastName: "Team", role: "USER", bio: "", profilePhotoId: "fixture-photo" };
     const group = { id: "fixture-group", name: "Team Chtaw", description: "", color: "#aabbcc", isGeneral: true, memberIds: [me.id, nadia.id] };
     let consumed = false, dismissed = false, deleted = 0, opens = 0, sent = 0;

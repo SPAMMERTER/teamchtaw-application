@@ -121,7 +121,7 @@ for (const role of ["ADMIN", "USER", "COLLABORATOR"] as const) for (const width 
     const en = role === "COLLABORATOR";
     await page.setViewportSize({ width, height: 900 });
     await fixture(page, role, theme, en ? "en" : "fr");
-    let user = { id: "fixture-account", firstName: "Mohamed", lastName: "Rami", email: "fixture@example.invalid", role, status: "APPROVED", joinedAt: "2026-01-01T10:00:00Z", bio: "", profilePhotoId: null as string | null, establishment: role === "USER" ? school : null };
+    let user = { id: "fixture-account", firstName: "Sample", lastName: "User", email: "fixture@example.invalid", role, status: "APPROVED", joinedAt: "2026-01-01T10:00:00Z", bio: "", profilePhotoId: null as string | null, establishment: role === "USER" ? school : null };
     await page.route("**/api/v1/auth/me", route => route.fulfill({ json: user }));
     await page.route("**/api/v1/users/me/photo", route => { user = { ...user, profilePhotoId: route.request().method() === "DELETE" ? null : photoId }; return route.fulfill({ json: user }); });
     await page.route("**/api/v1/profile-photos/**", route => route.fulfill({ contentType: "image/png", body: photo.buffer }));
@@ -148,7 +148,7 @@ for (const role of ["ADMIN", "USER", "COLLABORATOR"] as const) for (const width 
 
 test("broken private photo falls back to initials; invalid file cannot be saved", async ({ page }) => {
   await fixture(page, "USER", "light");
-  const user = { id: "fixture-account", firstName: "Mohamed", lastName: "Rami", email: "fixture@example.invalid", role: "USER", status: "APPROVED", joinedAt: "2026-01-01T10:00:00Z", bio: "", profilePhotoId: photoId };
+  const user = { id: "fixture-account", firstName: "Sample", lastName: "User", email: "fixture@example.invalid", role: "USER", status: "APPROVED", joinedAt: "2026-01-01T10:00:00Z", bio: "", profilePhotoId: photoId };
   let reads = 0;
   await page.route("**/api/v1/auth/me", route => route.fulfill({ json: user }));
   await page.route("**/api/v1/profile-photos/**", route => { reads++; return route.fulfill({ status: 404 }); });

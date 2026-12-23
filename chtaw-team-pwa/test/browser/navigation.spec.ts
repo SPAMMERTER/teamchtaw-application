@@ -51,7 +51,7 @@ for (const role of ["ADMIN", "USER"] as const) for (const width of [375, 1440]) 
     await expect(header.locator("summary")).toHaveText("mr");
     await expect(header.locator(".brand-logo")).toBeVisible();
     await expect(header.getByRole("button", { name: /Notifications/ })).toBeVisible();
-    await expect(header).not.toContainText("Mohamed Rami");
+    await expect(header).not.toContainText("Sample User");
     await header.locator("summary").click();
     await expect(header.getByRole("link", { name: "Mon profil" })).toBeVisible();
     await expect(header.getByRole("link", { name: "Paramètres" })).toBeVisible();
@@ -62,7 +62,7 @@ for (const role of ["ADMIN", "USER"] as const) for (const width of [375, 1440]) 
 test("admin English pages and compact More navigation", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 }); await fixture(page, "ADMIN", "light", "en");
   await page.goto("/admin/users"); await expect(page.getByRole("heading", { name: "Member management" })).toBeVisible();
-  await expect(page.getByRole("cell", { name: "Mohamed Rami fixture@example.invalid" })).toBeVisible();
+  await expect(page.getByRole("cell", { name: "Sample User fixture@example.invalid" })).toBeVisible();
   await page.getByRole("button", { name: "More", exact: true }).click();
   const menu = page.getByRole("navigation", { name: "All sections" }); await expect(menu.getByRole("link")).toHaveCount(5);
   await expect(menu.locator('a[href="/admin/collaborators"]')).toBeVisible();

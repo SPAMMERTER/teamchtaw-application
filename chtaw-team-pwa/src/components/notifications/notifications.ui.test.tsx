@@ -18,8 +18,8 @@ vi.mock("next/navigation", () => ({
 }));
 const user: User = {
   id: "student",
-  firstName: "Mohamed",
-  lastName: "Rami",
+  firstName: "Sample",
+  lastName: "User",
   email: "m@test.invalid",
   role: "USER",
   status: "APPROVED",
@@ -212,7 +212,7 @@ describe("Notification center and compact header", () => {
       ).toBeTruthy();
       const trigger = header.querySelector("summary")!;
       expect(trigger.textContent).toBe("mr");
-      expect(trigger.getAttribute("aria-label")).toContain("Mohamed");
+      expect(trigger.getAttribute("aria-label")).toContain("Sample");
       expect(trigger.children).toHaveLength(1);
       fireEvent.click(trigger);
       const menu = header.querySelector(".user-menu nav")!;

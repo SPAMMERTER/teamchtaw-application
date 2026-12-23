@@ -7,7 +7,7 @@ for (const role of ["ADMIN", "COLLABORATOR", "USER"] as const) for (const theme 
     await fixture(page, role, theme, en ? "en" : "fr");
     const entry = (id: string, status: string, day: string) => ({
       id, sessionId: id, userId: "fixture-account", selectedSlotId: role === "USER" ? `${id}-slot` : null,
-      status, title: id, description: "Calendar details", organizer: { id: "fixture-account", firstName: "Mohamed", lastName: "Rami" },
+      status, title: id, description: "Calendar details", organizer: { id: "fixture-account", firstName: "Sample", lastName: "User" },
       groups: [{ id: "fixture-group", name: "Shared group" }, { id: "second-group", name: "Second group" }],
       slots: [{ id: `${id}-slot`, label: "Selected slot", startsAt: `${day}T09:00:00Z`, endsAt: `${day}T10:30:00Z` }],
     });

@@ -8,7 +8,7 @@ for (const width of [320, 360, 375, 390, 430, 768, 1440]) for (const theme of ["
     await page.clock.setFixedTime(new Date("2026-11-06T12:00:00Z"));
     await fixture(page, "ADMIN", theme, en ? "en" : "fr");
     await page.route("**/api/v1/calendar/me?*", route => route.fulfill({ json: { items: [{
-      id: "entry", userId: "fixture-account", sessionId: "session", selectedSlotId: null, status: "COMPLETED", title: "Completed session", description: "Historical details", organizer: { id: "fixture-account", firstName: "Mohamed", lastName: "Rami" }, groups: [{ id: "fixture-group", name: "Shared group" }], slots: [{ id: "slot", label: "Morning", startsAt: "2026-10-04T09:00:00Z", endsAt: "2026-10-04T10:30:00Z" }],
+      id: "entry", userId: "fixture-account", sessionId: "session", selectedSlotId: null, status: "COMPLETED", title: "Completed session", description: "Historical details", organizer: { id: "fixture-account", firstName: "Sample", lastName: "User" }, groups: [{ id: "fixture-group", name: "Shared group" }], slots: [{ id: "slot", label: "Morning", startsAt: "2026-10-04T09:00:00Z", endsAt: "2026-10-04T10:30:00Z" }],
     }], nextCursor: null } }));
     await page.goto("/admin/calendar?week=2026-10-04");
     const event = page.locator("article").filter({ has: page.getByRole("heading", { name: "Completed session", exact: true }) });

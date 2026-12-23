@@ -19,7 +19,7 @@ for (const role of ["USER", "ADMIN", "COLLABORATOR"] as const) for (const theme 
     await page.route("**/api/v1/groups/**", async route => {
       const url = new URL(route.request().url()), parts = url.pathname.split("/"), id = parts[4];
       const rows = data.get(id)!;
-      if (!url.pathname.endsWith("/messages")) return route.fulfill({ json: { ...groups.find(group => group.id === id), members: [{ id: "fixture-account", firstName: "Mohamed", lastName: "Rami", role, bio: "" }] } });
+      if (!url.pathname.endsWith("/messages")) return route.fulfill({ json: { ...groups.find(group => group.id === id), members: [{ id: "fixture-account", firstName: "Sample", lastName: "User", role, bio: "" }] } });
       if (route.request().method() === "POST") {
         const sent = { ...make(rows.length + 1, id, "fixture-account"), text: route.request().postDataJSON().text };
         rows.push(sent); return route.fulfill({ json: sent });

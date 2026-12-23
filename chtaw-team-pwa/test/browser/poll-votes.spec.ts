@@ -5,7 +5,7 @@ for (const width of [320, 375, 430, 768, 1440]) for (const theme of ["light", "d
   test(`both poll types show voters and non-voters at ${width}px in ${theme}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await fixture(page, "ADMIN", theme);
-    const admin = { id: "fixture-account", firstName: "Mohamed", lastName: "Rami", email: "fixture@example.invalid", role: "ADMIN", status: "APPROVED", joinedAt: "2026-01-01T10:00:00Z", bio: "" };
+    const admin = { id: "fixture-account", firstName: "Sample", lastName: "User", email: "fixture@example.invalid", role: "ADMIN", status: "APPROVED", joinedAt: "2026-01-01T10:00:00Z", bio: "" };
     const voter = { ...admin, id: "voter", firstName: "Nadia", email: "nadia.long-email-address@example.invalid", role: "USER" };
     const missing = { ...voter, id: "missing", firstName: "Amine", email: "amine.long-email-address@example.invalid" };
     const outsider = { ...missing, id: "outsider", firstName: "Outsider", email: "outsider@example.invalid" };
