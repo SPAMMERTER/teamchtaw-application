@@ -1,0 +1,76 @@
+import React from "react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { act, cleanup, render, renderHook, waitFor } from "@testing-library/react";
+import { mediaChanges, mediaService, type SharedMedia } from "@/services/media.service";
+import { useMediaGallery } from "@/hooks/use-media-gallery";
+import { useCommunity } from "@/stores/community";
+import { ApiError } from "@/services/api-client";
+import { MediaGrid, mediaRows } from "./media-grid";
+vi.mock("@/components/private-image", () => ({ PrivateImage: ({ src }: { src: string }) => <img src={src} alt="" /> }));
+const photo = (index: number): SharedMedia => ({ id: String(index).padStart(6, "0"), mediaId: String(index), createdAt: new Date(Date.UTC(2026, 11, 1, 0, 0, -index)).toISOString(), width: 1280, height: 720, thumbnailUrl: `/thumb/${index}`, originalUrl: `/original/${index}` });
+beforeEach(() => {
+  useCommunity.getState().clear();
+  useCommunity.setState({ session: { userId: "user", mode: "real" }, groups: [{ id: "group", name: "Team", memberIds: ["user"], color: "", description: "", isGeneral: false }] });
+  vi.spyOn(mediaService, "summary").mockResolvedValue({ total: 10000, items: [photo(0), photo(1), photo(2)] });
+  vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+  vi.stubGlobal("IntersectionObserver", class { observe() {} disconnect() {} });
+  vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => setTimeout(() => callback(0), 0));
+  vi.stubGlobal("cancelAnimationFrame", clearTimeout);
+});
+afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+it("coalesces page requests, deduplicates data, retries the same cursor and stops at the end", async () => {
+  let complete!: (value: { items: SharedMedia[]; nextCursor: string; hasMore: boolean }) => void;
+  const page = vi.spyOn(mediaService, "page").mockImplementationOnce(() => new Promise(resolve => { complete = resolve; }));
+  const { result } = renderHook(() => useMediaGallery("group"));
+  await waitFor(() => expect(result.current.summary?.total).toBe(10000));
+  act(() => { void result.current.loadMore(); void result.current.loadMore(); });
+  expect(page).toHaveBeenCalledTimes(1);
+  await act(async () => complete({ items: [photo(0), photo(1)], nextCursor: "next", hasMore: true }));
+  page.mockRejectedValueOnce(new ApiError(503, "Unavailable"));
+  await act(async () => result.current.loadMore()); expect(result.current.error).toBe(true);
+  page.mockResolvedValueOnce({ items: [photo(1), photo(2)], nextCursor: null, hasMore: false });
+  await act(async () => result.current.loadMore());
+  expect(page.mock.calls.at(-1)?.[1]).toBe("next"); expect(result.current.items).toHaveLength(3);
+  await act(async () => result.current.loadMore()); expect(page).toHaveBeenCalledTimes(3);
+});
+it("updates previews and the open gallery through the existing message actions, and removes tombstoned media", async () => {
+  vi.spyOn(mediaService, "page").mockResolvedValue({ items: [photo(1), photo(2)], nextCursor: null, hasMore: false });
+  const { result } = renderHook(() => useMediaGallery("group"));
+  await waitFor(() => expect(result.current.summary).toBeDefined());
+  await act(async () => result.current.loadMore());
+  vi.mocked(mediaService.summary).mockResolvedValue({ total: 3, items: [photo(0), photo(1), photo(2)] });
+  vi.mocked(mediaService.page).mockResolvedValue({ items: [photo(0), photo(1), photo(2)], nextCursor: null, hasMore: false });
+  act(() => useCommunity.getState().receiveMessage({ id: photo(0).id, groupId: "group", authorId: "user", kind: "photo", text: "", createdAt: photo(0).createdAt, photoUrl: "/photo" }));
+  await waitFor(() => expect(result.current.items).toHaveLength(3));
+  act(() => useCommunity.getState().removeMessage(photo(1).id));
+  await waitFor(() => expect(result.current.items.some(item => item.id === photo(1).id)).toBe(false));
+  await act(async () => result.current.refresh());
+  expect(result.current.items.some(item => item.id === photo(1).id)).toBe(false);
+});
+it("aborts requests and ignores stale results when the conversation changes", async () => {
+  let old!: (value: { total: number; items: SharedMedia[] }) => void;
+  vi.mocked(mediaService.summary).mockImplementationOnce(() => new Promise(resolve => { old = resolve; }));
+  const { result, rerender } = renderHook(({ group }) => useMediaGallery(group), { initialProps: { group: "old" } });
+  await waitFor(() => expect(mediaService.summary).toHaveBeenCalledTimes(1));
+  const signal = vi.mocked(mediaService.summary).mock.calls[0]![1]!;
+  rerender({ group: "new" }); await waitFor(() => expect(result.current.summary?.total).toBe(10000));
+  expect(signal.aborted).toBe(true);
+  await act(async () => old({ total: 999999, items: [photo(99)] }));
+  expect(result.current.summary?.total).toBe(10000);
+});
+it("clears metadata and blocks the viewer on permission revocation", async () => {
+  const { result } = renderHook(() => useMediaGallery("group"));
+  await waitFor(() => expect(result.current.summary).toBeDefined());
+  act(() => mediaChanges.emit({ groupId: "group", removedGroup: true }));
+  expect(result.current.denied).toBe(true); expect(result.current.summary).toBeUndefined(); expect(result.current.items).toEqual([]);
+});
+it("virtualizes ten thousand photos with a bounded DOM and no original-image elements", () => {
+  const items = Array.from({ length: 10000 }, (_, index) => photo(index));
+  const layout = mediaRows(items, 3, 360, "fr");
+  expect(layout.rows.flatMap(row => row.items ?? [])).toHaveLength(10000);
+  const start = performance.now();
+  const view = render(<MediaGrid items={items} loading={false} error={false} hasMore={false} loadMore={() => {}} open={() => {}} />);
+  expect(view.container.querySelectorAll("[data-media-id]").length).toBeLessThan(100);
+  expect(view.container.querySelectorAll('img[src^="/original/"]')).toHaveLength(0);
+  expect(performance.now() - start).toBeLessThan(3000);
+});

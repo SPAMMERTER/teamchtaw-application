@@ -1,0 +1,59 @@
+/* Only the background is clipped: form scrolling, focus rings and layout stay intact. */
+.panel { --muted: #5b466a; position: relative; isolation: isolate; min-width: 0; }
+:global([data-theme="dark"]) .panel { --muted: #e3d5ef; }
+.panel > :not(.background) { position: relative; z-index: 1; }
+.background {
+  position: absolute; inset: 0; z-index: 0;
+  overflow: hidden; contain: strict;
+  pointer-events: none; user-select: none;
+  background: #10071f;
+}
+.media {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%; max-width: none;
+  object-fit: cover; object-position: 50% 45%;
+}
+.veil {
+  position: absolute; inset: 0;
+  background: linear-gradient(110deg, #faf7ffcc, #f7f0ffd0 48%, #f2e7ffc7);
+}
+.halo {
+  position: absolute; inset: -12%;
+  background: radial-gradient(ellipse at 75% 25%, #ad6ce432, transparent 58%);
+  animation: breathe 12s ease-in-out infinite alternate;
+}
+:global([data-theme="dark"]) .veil {
+  background: linear-gradient(110deg, #140922a6, #16082ba3 48%, #16082bb0);
+}
+:global([data-theme="dark"]) .halo {
+  background: radial-gradient(ellipse at 75% 25%, #b177ef26, transparent 58%);
+}
+.panel :global(.auth-form) { animation: appear 560ms ease-out; }
+.panel :global(.auth-form) > h2 { animation: enter 560ms ease-out; }
+.panel :global(.auth-form) :global([data-registration-step]) { animation-name: appear; }
+.panel :global(.auth-form) > :global(.eyebrow) { color: #684084; }
+:global([data-theme="dark"]) .panel :global(.auth-form) > :global(.eyebrow) { color: #d5b0f4; }
+.panel :global(.auth-form) :is(input, select, button, a) {
+  transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+.panel :global(.auth-form) :is(input, select):hover:not(:disabled) { border-color: #a16ec7; }
+.panel :global(.auth-form) :is(input, select):focus {
+  border-color: #a477e7; box-shadow: 0 0 0 3px #a477e733;
+}
+.panel :global(.auth-form) :global(.btn-primary) { color: #fff; }
+.panel :global(.auth-form) :global(.btn-primary):hover:not(:disabled) {
+  background: #6a2fd0; box-shadow: 0 5px 20px #8b45dc30; transform: none;
+}
+:global([data-theme="dark"]) .panel :global(.auth-form) :global(.btn-primary) { color: #20102f; }
+:global([data-theme="dark"]) .panel :global(.auth-form) :global(.btn-primary):hover:not(:disabled) { background: #d4baff; }
+.panel :global(.auth-form) a:hover { color: #7334b7; }
+:global([data-theme="dark"]) .panel :global(.auth-form) a:hover { color: #e1c3ff; }
+@keyframes enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+@keyframes breathe { from { opacity: .45; transform: translate3d(-2%, 0, 0); } to { opacity: 1; transform: translate3d(2%, 2%, 0); } }
+@media (max-width: 800px) { .media { object-position: 50% 42%; } }
+@media (prefers-reduced-motion: reduce) {
+  .halo, .panel :global(.auth-form), .panel :global(.auth-form) > h2,
+  .panel :global(.auth-form) :global([data-registration-step]) { animation: none; }
+  .panel :global(.auth-form) :is(input, select, button, a) { transition: none; }
+}

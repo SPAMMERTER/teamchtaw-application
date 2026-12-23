@@ -1,0 +1,19 @@
+.modal:global(.modal-content) { width: min(1100px, calc(100vw - 24px)); }
+.panel { margin-top: 16px; display: grid; gap: 18px; min-width: 0; }
+.panel > label { display: grid; gap: 8px; max-width: 300px; }
+.table.table th:first-child { width: 28%; }
+.table.table th:nth-child(2) { width: 27%; }
+.table.table th:nth-child(3) { width: 15%; }
+.table.table th:last-child { width: 30%; text-align: end; }
+.students ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; overflow-wrap: anywhere; }
+@container (max-width: 960px) {
+  .table .row { grid-template-areas: "identity status" "students students" "actions actions"; }
+  .table .row .students { grid-area: students; }
+  .table .row .actionsCell { grid-row: auto; }
+}
+@media (max-width: 640px) {
+  .table .row { grid-template-areas: "identity identity" "status status" "students students" "actions actions"; }
+}
+@container (max-width: 340px) {
+  .table .row { grid-template-areas: "identity identity" "status status" "students students" "actions actions"; }
+}

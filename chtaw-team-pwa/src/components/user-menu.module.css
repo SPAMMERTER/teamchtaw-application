@@ -1,0 +1,2 @@
+.language { display:flex; align-items:center; gap:10px; padding:12px; font-size:13px; }
+.language select { width:auto; margin:0 0 0 auto; color:inherit; background:var(--surface); border:1px solid var(--line); border-radius:6px; padding:4px; font-size:16px; min-height:34px; }

@@ -1,0 +1,2 @@
+.link { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; word-break: break-word; }
+.link:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 2px; }

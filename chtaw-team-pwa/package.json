@@ -1,0 +1,57 @@
+{
+  "name": "chtaw-team-pwa",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1 --port 3001",
+    "build": "next build",
+    "start": "next start --hostname 127.0.0.1 --port 3001",
+    "lint": "eslint src",
+    "typecheck": "tsc --noEmit",
+    "test": "node ../chtaw-team-backend/scripts/safe-command.mjs pwa:test && node ../chtaw-team-backend/scripts/safe-command.mjs pwa:ui",
+    "test:integration": "node ../chtaw-team-backend/scripts/run-isolated-tests.mjs --frontend",
+    "test:browser": "node ../chtaw-team-backend/scripts/safe-command.mjs pwa:browser",
+    "build:local": "node ../chtaw-team-backend/scripts/safe-command.mjs pwa:build"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^5.2.0",
+    "@radix-ui/react-dialog": "^1.1.15",
+    "@radix-ui/react-slot": "^1.2.4",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "firebase": "^13.2.0",
+    "lucide-react": "^0.575.0",
+    "motion": "^12.0.0",
+    "next": "^16.0.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-hook-form": "^7.71.0",
+    "react-is": "19.3.1",
+    "recharts": "3.11.3",
+    "socket.io-client": "^4.8.4",
+    "sonner": "^2.0.0",
+    "tailwind-merge": "^3.0.0",
+    "zod": "^4.0.0",
+    "zustand": "^5.0.0"
+  },
+  "overrides": {
+    "@grpc/grpc-js": "^1.13.6"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.0",
+    "@tailwindcss/postcss": "^4.0.0",
+    "@testing-library/dom": "^10.4.1",
+    "@testing-library/react": "^16.0.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "eslint": "^9.0.0",
+    "eslint-config-next": "^16.0.0",
+    "jsdom": "^27.0.0",
+    "sharp": "^0.35.5",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.8.3",
+    "vitest": "^4.0.0"
+  }
+}

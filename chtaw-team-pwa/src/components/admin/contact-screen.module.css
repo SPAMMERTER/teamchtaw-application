@@ -1,0 +1,38 @@
+.panel .filters { grid-template-columns: minmax(0, 2fr) minmax(180px, 1fr) auto; align-items: end; }
+.table { margin: 0; overflow: visible; }
+.table table { width: 100%; table-layout: fixed; }
+.table th, .table td { padding: 14px 10px; text-align: start; vertical-align: middle; min-width: 0; font-size: 13px; overflow-wrap: anywhere; }
+.panel .table table td { min-width: 0; max-width: none; }
+.table th { color: var(--muted); background: var(--surface-alt); font-size: 12px; font-weight: 600; }
+.table th:first-child { width: 4%; }
+.table th:nth-child(2) { width: 17%; }
+.table th:nth-child(3) { width: 21%; }
+.table th:nth-child(4) { width: 17%; }
+.table th:nth-child(5) { width: 12%; }
+.table th:last-child { width: 29%; }
+.row:hover, .row[data-selected="true"] { background: color-mix(in srgb, var(--surface-alt) 55%, var(--surface)); }
+.identity strong { font-size: 14px; }
+.date { color: var(--muted); font-variant-numeric: tabular-nums; }
+.subject { color: var(--muted); line-height: 1.5; }
+.actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.panel .actions button { white-space: normal; }
+.status :global(.badge) { white-space: nowrap; }
+.empty { padding: 28px 12px !important; color: var(--muted); text-align: center !important; }
+.more { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 20px; }
+@container (max-width: 960px) {
+  .table table, .table tbody { display: block; width: 100%; }
+  .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .table .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "selection selection" "identity status" "subject subject" "date date" "actions actions"; gap: 12px; padding: 14px; margin-bottom: 12px; border: 1px solid var(--line); border-radius: 14px; }
+  .table .row td { display: block; padding: 0; border: 0; }
+  .selection { grid-area: selection; }
+  .identity { grid-area: identity; }
+  .subject { grid-area: subject; }
+  .date { grid-area: date; }
+  .status { grid-area: status; }
+  .table .actionsCell { grid-area: actions; padding-top: 12px; border-top: 1px solid var(--line); }
+  .panel .actions button { min-height: 44px; }
+}
+@media (max-width: 640px) {
+  .panel .filters { grid-template-columns: 1fr; }
+  .table .row { grid-template-columns: minmax(0, 1fr); grid-template-areas: "selection" "identity" "status" "subject" "date" "actions"; }
+}

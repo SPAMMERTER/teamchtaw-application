@@ -1,0 +1,51 @@
+@font-face {
+  font-family: "Chtaw Allura";
+  src: url("/fonts/allura/allura-regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* Only the shared header branding changes; its padding and safe areas stay
+   under the existing layout's control. The avatar still determines its height. */
+.header:global(.workspace-topbar) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+}
+.brand:global(.workspace-topbar-brand) {
+  justify-self: start;
+  min-width: 0;
+  flex-shrink: 1;
+  gap: 10px;
+}
+.brand:global(.workspace-topbar-brand) .logo {
+  width: 64px;
+  height: 44px;
+  flex: 0 0 64px;
+}
+.header:global(.workspace-topbar) > .wordmark {
+  font-family: "Chtaw Allura", "Segoe Script", "Brush Script MT", cursive;
+  font-size: 32px;
+  font-weight: 400;
+  font-synthesis: none;
+  line-height: 1.05;
+  letter-spacing: 0;
+  white-space: nowrap;
+  color: #673296;
+}
+:global([data-theme="dark"]) .header > .wordmark { color: #e3ceff; }
+
+@media (max-width: 1024px) {
+  .brand:global(.workspace-topbar-brand) .logo { width: 62px; height: 42px; flex-basis: 62px; }
+  .header:global(.workspace-topbar) > .wordmark { font-size: 30px; }
+}
+@media (max-width: 640px) {
+  .brand:global(.workspace-topbar-brand) { gap: 9px; }
+  .brand:global(.workspace-topbar-brand) .logo { width: 58px; height: 40px; flex-basis: 58px; }
+  .header:global(.workspace-topbar) > .wordmark { font-size: 28px; }
+}
+@media (max-width: 360px) {
+  .brand:global(.workspace-topbar-brand) { gap: 7px; }
+  .brand:global(.workspace-topbar-brand) .logo { width: 50px; height: 36px; flex-basis: 50px; }
+  .header:global(.workspace-topbar) > .wordmark { font-size: 26px; }
+}

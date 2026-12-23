@@ -1,0 +1,55 @@
+.header {
+  --header-start: #f8f5ff; --header-end: #f0e8fc; --header-border: #e9e0f5;
+  --header-ink: #28143f; --header-intro: #79539e; --header-muted: #736280;
+  --header-dot: #9b68e8; --header-art: #e8dafa; --header-icon-start: #b88af7; --header-icon-end: #6424bd;
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  min-height: 184px; padding: 28px 32px; margin-bottom: 24px; min-width: 0;
+  border: 1px solid var(--header-border); border-radius: 20px;
+  position: relative; isolation: isolate;
+  background: linear-gradient(115deg, #f8f5ff, #f0e8fc);
+  animation: arrive 380ms ease-out both;
+  transition: border-color 180ms ease, color 180ms ease;
+}
+.header::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(115deg, #21162f, #302044); opacity: 0; transition: opacity 180ms ease; pointer-events: none; }
+:global([data-theme="dark"]) .header::before { opacity: 1; }
+.header > * { position: relative; z-index: 1; }
+:global([data-theme="dark"]) .header {
+  --header-start: #21162f; --header-end: #302044; --header-border: #49345f;
+  --header-ink: #f5efff; --header-intro: #c3a4f2; --header-muted: #b9acc9;
+  --header-dot: #b88af7; --header-art: #3c2857; --header-icon-start: #9f67f5; --header-icon-end: #6d28d9;
+}
+.copy { min-width: 0; flex: 1; }
+.introduction { margin: 0 0 10px; color: var(--header-intro); font-size: 10px; line-height: 1.5; letter-spacing: .13em; font-weight: 750; }
+.titleRow { display: flex; align-items: center; gap: 12px; }
+.header .title { margin: 0; color: var(--header-ink); font-size: clamp(26px, 2.5vw, 32px); line-height: 1.18; letter-spacing: -.035em; font-weight: 800; overflow-wrap: anywhere; }
+.dot { color: var(--header-dot); margin-left: 2px; }
+.description { margin: 12px 0 0; color: var(--header-muted); font-size: 12px; line-height: 1.65; max-width: 54ch; }
+.count { display: grid; place-items: center; min-width: 28px; min-height: 28px; padding: 4px 8px; border-radius: 9px; color: var(--header-ink); background: var(--header-art); font-size: 12px; font-weight: 750; flex-shrink: 0; }
+.extras { margin-top: 12px; }
+.illustration { width: 128px; height: 120px; position: relative; flex-shrink: 0; display: grid; place-items: center; }
+.circle { position: absolute; width: 108px; height: 108px; border-radius: 50%; background: var(--header-art); }
+.diamond { position: absolute; right: 0; top: 4px; width: 35px; height: 35px; border: 1px solid var(--header-dot); border-radius: 10px; transform: rotate(24deg); opacity: .45; animation: float 7s ease-in-out infinite alternate; }
+.spark { position: absolute; left: 1px; bottom: 10px; width: 12px; height: 12px; border-radius: 4px; background: var(--header-dot); opacity: .6; transform: rotate(-18deg); animation: float 6s ease-in-out infinite alternate-reverse; }
+.icon { position: relative; display: grid; place-items: center; width: 78px; height: 78px; border-radius: 23px; background: linear-gradient(140deg, var(--header-icon-start), var(--header-icon-end)); color: #fff; box-shadow: 0 10px 24px #6424bd20, inset 0 1px 0 #ffffff40; transform: rotate(-7deg); }
+.icon svg { width: 39px; height: 39px; transform: rotate(7deg); }
+.conversations { height: 100%; min-height: 0; display: flex; flex-direction: column; }
+.conversationHeader { width: 100%; max-width: 1200px; margin-inline: auto; padding: 40px 30px 0; }
+.conversations > :global(.chat-layout) { flex: 1; height: auto; min-height: 280px; }
+@media (max-width: 768px) { .conversationHeader { padding: 24px 20px 0; } }
+@media (max-width: 640px) {
+  .header { min-height: 176px; padding: 20px 18px; gap: 10px; border-radius: 18px; }
+  .header .title { font-size: clamp(22px, 6.5vw, 26px); }
+  .introduction { font-size: 9px; letter-spacing: .09em; margin-bottom: 8px; }
+  .description { font-size: 11px; margin-top: 10px; }
+  .illustration { width: 72px; height: 90px; }
+  .circle { width: 70px; height: 70px; }
+  .icon { width: 54px; height: 54px; border-radius: 17px; }
+  .icon svg { width: 29px; height: 29px; }
+  .diamond { width: 23px; height: 23px; right: -2px; top: 7px; border-radius: 6px; }
+  .spark { width: 8px; height: 8px; bottom: 6px; }
+  .titleRow { gap: 8px; flex-wrap: wrap; }
+  .conversationHeader { padding: 20px 14px 0; }
+}
+@keyframes arrive { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes float { to { translate: 0 -5px; } }
+@media (prefers-reduced-motion: reduce) { .header, .header::before, .diamond, .spark { animation: none; transition: none; } }

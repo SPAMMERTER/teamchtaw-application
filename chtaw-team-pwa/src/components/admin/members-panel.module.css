@@ -1,0 +1,280 @@
+.panel {
+  container-type: inline-size;
+}
+
+.infoLabel,
+.tabsHint { display: none; }
+
+.panel .table {
+  margin: 0;
+  overflow: visible;
+}
+
+.table table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.table th,
+.table td {
+  padding: 12px 10px;
+  min-width: 0;
+  max-width: none;
+  text-align: start;
+  vertical-align: middle;
+  font-size: 12px;
+}
+
+.table th {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--surface-alt);
+}
+
+.table th:first-child { width: 22%; }
+.table th:nth-child(2) { width: 10%; }
+.table th:nth-child(3) { width: 12%; }
+.table th:nth-child(4) { width: 14%; }
+.table th:last-child { width: 42%; }
+.table.selectionTable th:first-child { width: 4%; }
+.table.selectionTable th:nth-child(2) { width: 21%; }
+.table.selectionTable th:nth-child(3) { width: 10%; }
+.table.selectionTable th:nth-child(4) { width: 12%; }
+.table.selectionTable th:nth-child(5) { width: 13%; }
+.table.selectionTable th:last-child { width: 40%; }
+
+.table .memberRow:hover {
+  background: color-mix(in srgb, var(--surface-alt) 55%, var(--surface));
+}
+
+.member {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.memberText { min-width: 0; }
+.memberText strong { font-size: 13px; line-height: 1.4; }
+.memberText :global(.table-email) { font-size: 12px; line-height: 1.4; margin-top: 2px; }
+.member :global(.avatar) { flex-shrink: 0; width: 36px; height: 36px; font-size: 12px; }
+.table .date { white-space: nowrap; color: var(--muted); font-variant-numeric: tabular-nums; }
+.table .groups { line-height: 1.5; color: var(--muted); }
+.table .actionsCell { min-width: 0; }
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+}
+.actions svg { flex-shrink: 0; }
+.approvedActions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.approvedActions :global(.btn) { white-space: normal; }
+.banIdentity { overflow-wrap: anywhere; }
+
+.panel .actions :global(.btn) {
+  min-height: 36px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  gap: 6px;
+  transform: none;
+}
+
+.panel .actions :global(.btn-primary) {
+  background: #d9c2fa;
+  color: #42235c;
+  border-color: #be9af5;
+}
+
+.panel .actions :global(.btn-primary):hover:not(:disabled) { background: #cbb0ef; }
+.panel .actions :global(.btn-danger) { background: #fae5e9; color: #893343; border-color: #edc6ce; }
+.panel .actions :global(.btn-danger):hover:not(:disabled) { background: #f3d3db; }
+.panel .actions :global(.btn):disabled { opacity: .5; cursor: not-allowed; }
+.panel :is(button, input, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.statusStack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.emailStatus {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.45;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.emailStatus svg { flex-shrink: 0; margin-top: 1px; color: var(--primary); }
+
+.statusStack :global(.badge) {
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 4px 8px;
+  font-size: 11px;
+  line-height: 1.4;
+  border-radius: 6px;
+}
+.status :global(.pending) { background: #fff1d7; color: #795712; }
+.status :global(.approved) { background: #eee1ff; color: #64348e; }
+.status :global(.rejected) { background: #fae5e9; color: #893343; }
+
+@container (min-width: 961px) {
+  .memberText :global(.table-email) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* Switch based on the panel's available width, including beside the sidebar. */
+@container (max-width: 960px) {
+  .table table,
+  .table tbody { display: block; width: 100%; }
+  .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .table .memberRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "identity status" "date groups" "actions actions";
+    gap: 12px 16px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--surface-alt) 45%, var(--surface));
+    padding: 14px;
+    margin: 0 0 10px;
+  }
+  .table .memberRow td {
+    display: block;
+    min-width: 0;
+    max-width: none;
+    padding: 0;
+    border: 0;
+  }
+  .table .memberRow td::before {
+    display: block;
+    content: attr(data-label);
+    color: var(--muted);
+    font-size: 11px;
+    margin-bottom: 4px;
+  }
+  .table.selectionTable .memberRow { grid-template-areas: "selection selection" "identity status" "date groups" "actions actions"; }
+  .table .memberSelection { grid-area: selection; display: flex; align-items: center; gap: 10px; width: auto; }
+  .table .memberSelection::before { margin: 0; }
+  .table .identity { grid-area: identity; }
+  .table .status { grid-area: status; align-self: start; }
+  .table .date { grid-area: date; }
+  .table .groups { grid-area: groups; max-width: 240px; }
+  .table .memberRow .actionsCell { grid-area: actions; padding-top: 12px; border-top: 1px solid var(--line); }
+  .table .memberRow .identity::before,
+  .table .memberRow .status::before,
+  .table .memberRow .actionsCell::before { display: none; }
+  .actions { justify-content: flex-start; flex-wrap: wrap; }
+  .panel .actions :global(.btn) { min-height: 44px; }
+}
+
+@container (max-width: 340px) {
+  .table.selectionTable .memberRow { grid-template-areas: "selection selection" "identity identity" "status status" "date groups" "actions actions"; }
+  .table.selectionTable .identity { grid-row: 2; }
+  .table.selectionTable .status { grid-row: 3; }
+  .table.selectionTable .date, .table.selectionTable .groups { grid-row: 4; }
+  .table.selectionTable .actionsCell { grid-row: 5; }
+  .table .memberRow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; padding: 12px; }
+  .table .identity { grid-column: 1 / -1; padding-inline-end: 0; }
+  .table .status { grid-column: 1 / -1; grid-row: 2; }
+  .table .date,
+  .table .groups { grid-row: 3; }
+  .table .actionsCell { grid-row: 4; }
+  .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .panel .actions :global(.btn) { white-space: normal; overflow-wrap: anywhere; padding-inline: 8px; }
+  .actions > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+/* Phone-only corrections: preserve the existing tablet and desktop layouts. */
+@media (max-width: 640px) {
+  .tabsShell { position: relative; min-width: 0; }
+  .tabsShell :global(.request-status-tabs) {
+    display: flex;
+    flex-wrap: nowrap;
+    width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    scroll-behavior: smooth;
+    scroll-padding-inline: 4px 28px;
+    padding-inline-end: 28px;
+  }
+  .tabsShell :global(.request-status-tabs)::-webkit-scrollbar { display: none; }
+  .tabsShell :global(.request-status-tabs) > button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  .tabsHint {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    position: absolute;
+    inset: 0 0 3px auto;
+    width: 30px;
+    color: var(--primary);
+    background: linear-gradient(to right, transparent, var(--surface) 55%);
+    pointer-events: none;
+  }
+  .table .memberRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "identity identity" "status status" "date groups" "actions actions";
+    gap: 12px;
+    padding: 12px;
+  }
+  .table .identity { grid-area: identity; }
+  .table .status { grid-area: status; }
+  .table .date { grid-area: date; }
+  .table .groups { grid-area: groups; }
+  .table .memberRow .actionsCell { grid-area: actions; padding-top: 12px; }
+  .table .memberRow .date::before,
+  .table .memberRow .groups::before { display: none; }
+  .infoLabel {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.5;
+    margin-bottom: 5px;
+  }
+  .infoLabel svg { flex-shrink: 0; color: var(--primary); }
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .panel .actions :global(.btn) {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+    padding: 10px 8px;
+  }
+  .actions > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel :global(.btn) { transition: none; }
+  .tabsShell :global(.request-status-tabs) { scroll-behavior: auto; }
+}

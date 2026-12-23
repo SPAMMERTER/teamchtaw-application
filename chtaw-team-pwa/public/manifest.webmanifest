@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "Team Chtaw",
+  "short_name": "Team Chtaw",
+  "description": "Votre collectif, partout. Conversations et esprit d’équipe.",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "prefer_related_applications": false,
+  "related_applications": [
+    { "platform": "webapp", "id": "https://app.teamchtaw.com/", "url": "https://app.teamchtaw.com/manifest.webmanifest" }
+  ],
+  "background_color": "#faf7ff",
+  "theme_color": "#16062f",
+  "icons": [
+    { "src": "/icons/app-v3-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/app-v3-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    {
+      "src": "/icons/maskable-v3-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

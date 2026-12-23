@@ -1,0 +1,24 @@
+.list { max-width: 900px; gap: 12px; }
+.list > li.session { border-radius: 17px; padding: 18px; }
+.list > li.pinned { border: 1px solid #b788ed; background: linear-gradient(120deg, #f6efff, #eee1ff); box-shadow: 0 4px 18px #7735bb12; }
+:global([data-theme="dark"]) .list > li.pinned { border-color: #8b5fc0; background: linear-gradient(120deg, #2e1a44, #241437); box-shadow: 0 4px 18px #9c54f31a; }
+.top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.icon { display: grid; place-items: center; flex-shrink: 0; width: 38px; height: 38px; background: #e9d7fc; color: #7132b0; border-radius: 11px; }
+:global([data-theme="dark"]) .icon { color: #d7b2ff; background: #4a2a68; }
+.heading { display: grid; gap: 4px; flex: 1; min-width: 0; }
+.heading strong { font-size: 14px; line-height: 1.4; }
+.pin { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 650; color: #7739b7; }
+:global([data-theme="dark"]) .pin { color: #cea0ff; }
+.read { font-size: 10px; color: var(--muted); white-space: nowrap; }
+.read[data-unread="true"] { color: #7435b4; font-weight: 700; }
+:global([data-theme="dark"]) .read[data-unread="true"] { color: #d6b1ff; }
+.sender { margin: 0 0 6px; font-size: 11px; color: var(--muted); display: flex; gap: 6px; flex-wrap: wrap; }
+.sender strong { color: var(--ink); font-weight: 650; }
+.body { margin: 0 0 8px; font-size: 13px; line-height: 1.6; }
+.actions { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-top: 12px; }
+.session .primary { background: #7b39c4; color: #fff; border: 1px solid #7b39c4; border-radius: 10px; gap: 7px; font-size: 12px; min-height: 40px; }
+.session .primary:hover { background: #692aad; }
+:global([data-theme="dark"]) .session .primary { background: #a06ae4; border-color: #a06ae4; color: #160b25; }
+.actions > button { min-height: 40px; font-size: 11px; gap: 6px; }
+.session > time { font-size: 11px; }
+@media (max-width: 480px) { .list > li.session { padding: 14px; } .top { gap: 8px; } .heading strong { font-size: 13px; } .actions > button { min-height: 44px; } .session .primary { flex-basis: 100%; justify-content: space-between; } }

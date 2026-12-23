@@ -1,0 +1,96 @@
+import { test, expect } from "@playwright/test";
+import { fixture } from "./fixtures";
+for (const theme of ["light", "dark"]) test(`student sections ${theme}`, async ({ page }, info) => {
+  const en = theme === "dark";
+  await fixture(page, "USER", theme, en ? "en" : "fr");
+  const errors: string[] = []; page.on("pageerror", error => errors.push(error.message));
+  const user = { id: "fixture-account", firstName: "Nadia", lastName: "Team", role: "USER", status: "APPROVED", email: "fixture@example.invalid", bio: "", joinedAt: "2026-01-01T00:00:00Z" };
+  const group = { id: "fixture-group", name: "Prépa Sciences", description: "", color: "#b68bec", isGeneral: false, memberIds: [user.id], image: "/api/v1/uploads/group-photo" };
+  const start = new Date(); start.setUTCDate(start.getUTCDate() + 2); start.setUTCHours(9, 0, 0, 0);
+  const poll = { id: "session", groupId: group.id, authorId: "admin", type: "SESSION", status: "OPEN", question: "Révisions de mathématiques", description: "Ensemble, préparons le prochain examen.", singleChoice: true, votes: [], options: [{ id: "slot", label: "Matinée", startsAt: start.toISOString(), endsAt: new Date(+start + 5400000).toISOString(), validatedAt: new Date().toISOString(), capacity: 20 }] };
+  let joined = false, voted = false, messageSent = false;
+  const headers = { "Access-Control-Allow-Origin": new URL(info.project.use.baseURL!).origin, "Access-Control-Allow-Credentials": "true" };
+  // Keep browser fixtures independent of the real isolated API running on 3102.
+  await page.route("**/socket.io/**", route => route.fulfill({ status: 400, headers, json: { code: 0, message: "Fixture transport disabled" } }));
+  const attendanceRequests: URLSearchParams[] = [];
+  await page.route("**/api/v1/**", async route => {
+    const request = route.request(), url = new URL(request.url()), path = url.pathname.replace("/api/v1", "");
+    if (request.method() === "OPTIONS") return route.fallback();
+    let body: unknown;
+    if (path === "/groups") body = [group];
+    else if (path === "/groups/fixture-group") body = { ...group, members: [user] };
+    else if (path === "/polls") body = { items: [poll], nextCursor: null };
+    else if (path === "/polls/session/votes") { voted = true; body = { ...poll, votes: [{ userId: user.id, optionIds: ["slot"] }] }; }
+    else if (path === "/groups/directory") body = [{ id: "available", name: "Club Physique", image: "/api/v1/uploads/available-photo", isGeneral: false, isMember: false, requestStatus: joined ? "PENDING" : null }, { id: "pending", name: "Club Anglais", isGeneral: false, isMember: false, requestStatus: "PENDING" }, { id: "declined", name: "Club Chimie", isGeneral: false, isMember: false, requestStatus: "REJECTED" }];
+    else if (path === "/groups/available/join-requests") { joined = true; body = { id: "request", status: "PENDING" }; }
+    else if (path.startsWith("/uploads/")) return route.fulfill({ headers, contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600"><rect width="600" height="600" fill="#7240b5"/><circle cx="300" cy="250" r="140" fill="#d1b5f6"/><text x="300" y="470" text-anchor="middle" font-size="70" fill="white">TEAM</text></svg>' });
+    else if (path === "/groups/fixture-group/messages") { const message = { id: "message", groupId: group.id, authorId: user.id, kind: "text", text: request.method() === "POST" ? JSON.parse(request.postData()!).text : "Bienvenue dans notre groupe de révision !", createdAt: new Date().toISOString() }; if (request.method() === "POST") { messageSent = true; body = message; } else body = { items: [message], nextCursor: null }; }
+    else if (path === "/attendance/me") {
+      attendanceRequests.push(url.searchParams);
+      const items = ["PRESENT", "ABSENT", "PENDING", "CANCELLED"].map((status, index) => ({ id: status, question: ["Algèbre linéaire", "Analyse", "Géométrie", "Physique annulée"][index], groupId: group.id, groupName: group.name, status: status === "CANCELLED" ? status : "CLOSED", attendanceStatus: status, slots: [{ optionId: status, label: "Matinée", startsAt: "2026-01-14T09:00:00Z", endsAt: "2026-01-14T10:30:00Z" }] })).filter(item => !url.searchParams.get("status") || item.attendanceStatus === url.searchParams.get("status"));
+      body = { user, groups: [group], stats: { completed: 4, present: 1, absent: 1, upcoming: 1 }, items, total: items.length, limit: 20, page: 1, timeZone: "Africa/Tunis" };
+    } else return route.fallback();
+    return route.fulfill({ headers, json: body });
+  });
+  const capture = async (name: string) => {
+    await expect(page.locator("[data-sonner-toast]")).toHaveCount(0, { timeout: 10000 });
+    expect(await page.locator("body").evaluate(node => node.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+    await page.screenshot({ path: test.info().outputPath(`${name}.png`), fullPage: true });
+  };
+  await page.goto("/app");
+  const nav = page.getByRole("navigation", { name: en ? "YOUR SPACE" : "VOTRE ESPACE" });
+  await expect(nav.getByRole("link")).toHaveCount(4);
+  await expect(page.getByRole("button", { name: en ? "Available groups" : "Groupes disponibles", exact: true })).toHaveCount(0);
+  await expect(page.getByText(group.name, { exact: true })).toBeVisible();
+  await capture("conversations");
+  await nav.locator('a[href="/app/calendar"]').click();
+  const calendar = page.getByRole("region", { name: en ? "Monthly calendar" : "Calendrier mensuel" });
+  await expect(calendar).toBeVisible({ timeout: 20000 });
+  await expect(page.getByText(poll.question).first()).toBeVisible();
+  await capture("calendar");
+  const initial = await calendar.getByRole("heading").textContent();
+  await calendar.getByRole("button", { name: en ? "Next month" : "Mois suivant" }).click();
+  await expect(calendar.getByRole("heading")).not.toHaveText(initial!);
+  await calendar.getByRole("button", { name: en ? "Previous month" : "Mois précédent" }).click();
+  await expect(calendar.getByRole("heading")).toHaveText(initial!);
+  await page.getByRole("heading", { name: en ? "Upcoming sessions" : "Séances à venir", exact: true }).scrollIntoViewIfNeeded();
+  await capture("calendar-sessions");
+  await page.getByRole("button", { name: en ? "Details and time slots" : "Détails et créneaux" }).first().click();
+  const detail = page.getByRole("dialog");
+  await detail.getByRole("button", { name: "Matinée", exact: true }).click();
+  await detail.getByRole("button", { name: en ? "Confirm vote" : "Confirmer le vote", exact: true }).click();
+  await expect.poll(() => voted).toBe(true);
+  await detail.getByRole("button", { name: en ? "Close" : "Fermer", exact: true }).click();
+  await nav.locator('a[href="/app/attendance"]').click();
+  await expect(page.locator(".personal-stats .stat-card").last().locator("strong")).toHaveText("50%");
+  await expect(page.getByText("Algèbre linéaire", { exact: true })).toBeVisible();
+  await capture("attendance");
+  await page.getByRole("table").scrollIntoViewIfNeeded();
+  await capture("attendance-history");
+  await page.locator('select').last().selectOption("ABSENT");
+  await expect(page.getByText("Algèbre linéaire", { exact: true })).toHaveCount(0);
+  await expect.poll(() => attendanceRequests.at(-1)?.get("status")).toBe("ABSENT");
+  await nav.locator('a[href="/app/groups"]').click();
+  await expect(page.getByRole("heading", { name: en ? "My groups" : "Mes groupes", exact: true })).toBeVisible();
+  await expect(page.getByText("Club Physique", { exact: true })).toBeVisible();
+  await capture("groups");
+  const search = page.getByRole("searchbox", { name: en ? "Search available groups" : "Rechercher un groupe disponible" });
+  await search.fill("physique");
+  await expect(page.getByText("Club Anglais", { exact: true })).toHaveCount(0);
+  await search.fill("introuvable");
+  await expect(page.getByText(en ? "No groups match your search." : "Aucun groupe ne correspond à votre recherche.")).toBeVisible();
+  await search.fill("");
+  await capture("groups-directory");
+  await page.getByRole("button", { name: en ? "Enlarge photo of Prépa Sciences" : "Agrandir la photo de Prépa Sciences", exact: true }).click();
+  await expect(page.getByRole("dialog").getByRole("img")).toBeVisible();
+  await page.getByRole("dialog").getByRole("button", { name: en ? "Close" : "Fermer", exact: true }).click();
+  await page.getByRole("button", { name: en ? "Request to join Club Physique" : "Demander à rejoindre Club Physique", exact: true }).click();
+  await expect.poll(() => joined).toBe(true);
+  await expect(page.getByRole("button", { name: en ? "Request pending" : "Demande en attente", exact: true })).toHaveCount(2);
+  await page.getByRole("link", { name: en ? "Open conversation" : "Ouvrir la conversation", exact: true }).click();
+  await expect(page.locator(".bubble").getByText("Bienvenue dans notre groupe de révision !", { exact: true })).toBeVisible();
+  await page.getByRole("textbox", { name: en ? "Your message" : "Votre message", exact: true }).fill("Message de test étudiant");
+  await page.getByRole("button", { name: en ? "Send message" : "Envoyer le message", exact: true }).click();
+  await expect.poll(() => messageSent).toBe(true);
+  expect(errors).toEqual([]);
+});

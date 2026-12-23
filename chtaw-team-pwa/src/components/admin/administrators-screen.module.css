@@ -1,0 +1,26 @@
+.stats { margin-bottom: 24px; }
+.table.table th:first-child { width: 32%; }
+.table.table th:nth-child(2) { width: 14%; }
+.table.table th:nth-child(3) { width: 16%; }
+.table.table th:last-child { width: 38%; text-align: end; }
+.actions { flex-wrap: wrap; }
+.protected { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
+.protected svg { flex-shrink: 0; color: var(--primary); }
+.principal { background: color-mix(in srgb, var(--primary) 14%, var(--surface)); color: var(--primary); }
+.active { background: color-mix(in srgb, #21845b 12%, var(--surface)); color: #21845b; }
+.pending { background: color-mix(in srgb, #b7791f 12%, var(--surface)); color: #956119; }
+:global([data-theme="dark"]) .active { color: #61d4a3; }
+:global([data-theme="dark"]) .pending { color: #ebc278; }
+
+@container (max-width: 960px) {
+  .table .row { grid-template-areas: "identity status" "date date" "actions actions"; }
+  .table .row .actionsCell { grid-row: auto; }
+}
+
+@media (max-width: 640px) {
+  .table .row { grid-template-areas: "identity identity" "status status" "date date" "actions actions"; }
+}
+
+@container (max-width: 340px) {
+  .table .row { grid-template-areas: "identity identity" "status status" "date date" "actions actions"; }
+}

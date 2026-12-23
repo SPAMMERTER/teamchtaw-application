@@ -1,0 +1,46 @@
+# Local credentials and generated configuration
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+ChtawSecrets/
+.deployment-private/
+.chtaw-team-runtime/
+
+# Installed dependencies and build output
+node_modules/
+**/node_modules/
+.next/
+**/.next/
+.output/
+dist/
+**/dist/
+coverage/
+**/coverage/
+*.tsbuildinfo
+next-env.d.ts
+*.log
+*.dump
+*.backup
+/uploads/
+/chtaw-team-backend/uploads/
+
+# Local review and infrastructure material
+review/
+deployment/
+security/
+Application/
+drizzle/
+supabase/
+.vercel/
+.lovable/
+.github/
+.release-*/
+.test-*/
+**/AGENTS.md

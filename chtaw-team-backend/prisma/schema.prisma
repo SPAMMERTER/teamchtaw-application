@@ -1,0 +1,625 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model ContactRequest {
+  id String @id @default(uuid()) @db.Uuid
+  name String @db.VarChar(120)
+  email String @db.VarChar(254)
+  subject String @db.VarChar(20)
+  message String @db.VarChar(5000)
+  status String @default("NEW") @db.VarChar(12)
+  senderHash String @db.VarChar(64)
+  createdAt DateTime @default(now())
+  processedAt DateTime?
+  @@index([createdAt, id])
+  @@index([senderHash, createdAt])
+}
+
+// Case-insensitive uniqueness and trimmed names are enforced by the SQL migration.
+model Establishment {
+  id   String @id @default(uuid()) @db.Uuid
+  name String @db.VarChar(120)
+  students User[]
+  suggestions EstablishmentSuggestion[]
+}
+
+enum EstablishmentSuggestionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model EstablishmentSuggestion {
+  id String @id @default(uuid()) @db.Uuid
+  name String @db.VarChar(120)
+  normalizedName String @db.VarChar(120)
+  status EstablishmentSuggestionStatus @default(PENDING)
+  createdAt DateTime @default(now())
+  reviewedAt DateTime?
+  establishmentId String? @db.Uuid
+  establishment Establishment? @relation(fields: [establishmentId], references: [id], onDelete: SetNull)
+  students User[]
+  @@index([status, createdAt])
+}
+
+model ProfilePhotoCleanup {
+  storageKey String @id @db.VarChar(41)
+  createdAt DateTime @default(now())
+}
+
+// Durable deletion intent, deliberately independent of User so it survives deletion.
+// Completed UIDs also prevent re-enrollment with a formerly deleted Firebase identity.
+model FirebaseAccountDeletion {
+  firebaseUid String @id @db.VarChar(128)
+  createdAt DateTime @default(now())
+  attempts Int @default(0)
+  nextAttemptAt DateTime @default(now())
+  completedAt DateTime?
+  @@index([completedAt, nextAttemptAt])
+}
+
+model StoredMedia {
+  key       String   @id @db.VarChar(64)
+  content   Bytes
+  createdAt DateTime @default(now())
+}
+
+enum Role {
+  ADMIN
+  USER
+  COLLABORATOR
+}
+
+enum AccountStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum MessageKind {
+  text
+  photo
+  poll
+  system
+}
+
+enum PollType {
+  ORDINARY
+  SESSION
+}
+
+enum PollStatus {
+  OPEN
+  CLOSED
+  CANCELLED
+}
+
+enum AttendanceStatus {
+  NON_VERIFIE
+  PRESENT
+  ABSENT
+}
+
+model User {
+  id                     String                  @id @default(uuid()) @db.Uuid
+  email                  String                  @unique @db.VarChar(254)
+  passwordHash           String
+  firebaseUid            String?                 @unique @db.VarChar(128)
+  emailVerified          Boolean                 @default(false)
+  firstName              String                  @db.VarChar(60)
+  lastName               String                  @db.VarChar(60)
+  bio                    String                  @default("") @db.VarChar(250)
+  phone                  String?                 @db.VarChar(12)
+  profilePhotoId         String?                 @unique @db.Uuid
+  establishmentId        String?                 @db.Uuid
+  establishment          Establishment?          @relation(fields: [establishmentId], references: [id], onDelete: Restrict)
+  establishmentSuggestionId String?              @db.Uuid
+  establishmentSuggestion EstablishmentSuggestion? @relation(fields: [establishmentSuggestionId], references: [id], onDelete: SetNull)
+  role                   Role                    @default(USER)
+  isInvitedAdmin         Boolean                 @default(false)
+  principalAdminId       String?                 @db.Uuid
+  principalAdmin         User?                   @relation("AdministrationAgents", fields: [principalAdminId], references: [id], onDelete: Restrict)
+  administrationAgents   User[]                  @relation("AdministrationAgents")
+  status                 AccountStatus           @default(PENDING)
+  joinedAt               DateTime                @default(now())
+  updatedAt              DateTime                @updatedAt
+  sessions               RefreshSession[]
+  createdGroups Group[] @relation("GroupCreator")
+  memberships            GroupMember[]
+  groupJoinRequests      GroupJoinRequest[]
+  messages               Message[]
+  media                  Media[]
+  polls                  Poll[]
+  votes                  PollVote[]
+  calendarEntries        SessionCalendarEntry[]
+  attendanceEdits        AttendanceEdit[]
+  absenceState           AbsenceState?
+  absenceAlerts          AbsenceAlert[]
+  sessionParticipants    SessionParticipant[]
+  sessionAttendanceEdits SessionAttendanceEdit[]
+  admissionDecisions AdmissionDecision[] @relation("AdmissionSubject")
+  admissionReviews AdmissionDecision[] @relation("AdmissionActor")
+  notifications Notification[]
+  notificationPreference NotificationPreference?
+  pushSubscriptions PushSubscription[]
+  reminderDeliveries SessionReminderDelivery[]
+  lastActivityAt DateTime?
+  suspendedUntil DateTime?
+  suspensionReason String? @db.VarChar(500)
+  disabledAt DateTime?
+  activatedAt DateTime?
+  accountLinks AccountLink[]
+  organizerAbsences OrganizerAbsenceState[] @relation("AbsenceOrganizer")
+  studentOrganizerAbsences OrganizerAbsenceState[] @relation("AbsenceStudent")
+  organizerAlerts OrganizerAbsenceAlert[] @relation("AlertOrganizer")
+  studentOrganizerAlerts OrganizerAbsenceAlert[] @relation("AlertStudent")
+
+  @@index([role, joinedAt, id])
+  @@index([status, joinedAt, id])
+  @@index([establishmentId])
+  @@index([establishmentSuggestionId])
+}
+
+model RefreshSession {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String
+  rotation  Int       @default(0)
+  firebaseAuthTime Int?
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+  pushSubscriptions PushSubscription[]
+
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
+}
+
+model Group {
+  createdById String? @db.Uuid
+  createdBy User? @relation("GroupCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  id           String        @id @default(uuid()) @db.Uuid
+  name         String        @db.VarChar(80)
+  description  String        @default("") @db.VarChar(500)
+  color        String        @default("#c7f36b") @db.VarChar(7)
+  isGeneral    Boolean       @default(false)
+  imageMediaId String?       @unique @db.Uuid
+  imageMedia   Media?        @relation("GroupImage", fields: [imageMediaId], references: [id], onDelete: SetNull)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  members      GroupMember[]
+  joinRequests GroupJoinRequest[]
+  messages     Message[]
+  media        Media[]       @relation("GroupMedia")
+  polls        Poll[]
+  pollGroups   PollGroup[]
+  notifications Notification[]
+  @@index([createdById])
+}
+
+model GroupMember {
+  groupId  String   @db.Uuid
+  userId   String   @db.Uuid
+  group    Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  joinedAt DateTime @default(now())
+
+  @@id([groupId, userId])
+  @@index([userId, groupId])
+}
+
+enum GroupJoinStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model GroupJoinRequest {
+  id         String          @id @default(uuid()) @db.Uuid
+  groupId    String          @db.Uuid
+  userId     String          @db.Uuid
+  group      Group           @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user       User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status     GroupJoinStatus @default(PENDING)
+  createdAt  DateTime        @default(now())
+  reviewedAt DateTime?
+  reviewedBy String?         @db.Uuid
+
+  @@unique([groupId, userId])
+  @@index([status, createdAt, id])
+}
+
+model Message {
+  moderatedAt DateTime?
+  id        String      @id @default(uuid()) @db.Uuid
+  groupId   String      @db.Uuid
+  group     Group       @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  authorId  String      @db.Uuid
+  author    User        @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  kind      MessageKind @default(text)
+  text      String      @default("") @db.VarChar(4000)
+    mentionIds String[]   @default([]) @db.Uuid
+  createdAt DateTime    @default(now())
+  mediaId   String?     @unique @db.Uuid
+  media     Media?      @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+  pollId    String?     @db.Uuid
+  poll      Poll?       @relation(fields: [pollId], references: [id], onDelete: Restrict)
+  notificationEvent NotificationEvent?
+
+  @@index([groupId, createdAt, id])
+  @@unique([groupId, pollId])
+  @@index([groupId, kind, createdAt, id])
+}
+
+model Media {
+  id         String   @id @default(uuid()) @db.Uuid
+  groupId    String   @db.Uuid
+  group      Group    @relation("GroupMedia", fields: [groupId], references: [id], onDelete: Cascade)
+  uploaderId String   @db.Uuid
+  uploader   User     @relation(fields: [uploaderId], references: [id], onDelete: Restrict)
+  storageKey String   @unique
+  mimeType   String   @db.VarChar(60)
+  size       Int
+  width      Int
+  height     Int
+  createdAt  DateTime @default(now())
+  message    Message?
+  groupImage Group?   @relation("GroupImage")
+
+  @@unique([id, groupId])
+  @@index([groupId, createdAt])
+}
+
+model Poll {
+  calendarEntries     SessionCalendarEntry[]
+  id                  String               @id @default(uuid()) @db.Uuid
+  groupId             String               @db.Uuid
+  group               Group                @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  authorId            String               @db.Uuid
+  author              User                 @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  question            String               @db.VarChar(200)
+  description         String               @default("") @db.VarChar(2000)
+  type                PollType             @default(ORDINARY)
+  status              PollStatus           @default(OPEN)
+  attendanceLockedAt  DateTime?
+  archivedAt          DateTime?
+  mandatoryAttendance Boolean              @default(false)
+  participants        SessionParticipant[]
+  singleChoice        Boolean              @default(true)
+  endsAt              DateTime?
+  createdAt           DateTime             @default(now())
+  options             PollOption[]
+  votes               PollVote[]
+  messages            Message[]
+  groups              PollGroup[]
+  reminderDeliveries SessionReminderDelivery[]
+
+  @@unique([id, groupId])
+  @@index([groupId, createdAt, id])
+  @@index([type, status, createdAt])
+  @@index([authorId, type, createdAt])
+  @@index([archivedAt, type, createdAt])
+}
+
+// One shared session, one set of slots/votes; each group carries its own chat card.
+model PollGroup {
+  pollId String @db.Uuid
+  groupId String @db.Uuid
+  poll Poll @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  group Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  @@id([pollId, groupId])
+  @@index([groupId, pollId])
+}
+
+// Poll.authorId is the immutable organizer, including historical sessions.
+// Existing GroupMember membership is the explicit admin-managed group grant.
+model AccountLink {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String @unique @db.VarChar(64)
+  purpose String @db.VarChar(16)
+  expiresAt DateTime
+  usedAt DateTime?
+  createdAt DateTime @default(now())
+  @@index([userId, purpose, createdAt])
+}
+
+model OrganizerAbsenceState {
+  userId String @db.Uuid
+  organizerId String @db.Uuid
+  user User @relation("AbsenceStudent", fields: [userId], references: [id], onDelete: Restrict)
+  organizer User @relation("AbsenceOrganizer", fields: [organizerId], references: [id], onDelete: Restrict)
+  total Int @default(0)
+  generation Int @default(0)
+  @@id([userId, organizerId])
+  @@index([organizerId, total])
+}
+
+model OrganizerAbsenceAlert {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  organizerId String @db.Uuid
+  user User @relation("AlertStudent", fields: [userId], references: [id], onDelete: Restrict)
+  organizer User @relation("AlertOrganizer", fields: [organizerId], references: [id], onDelete: Restrict)
+  generation Int
+  groupName String
+  pollIds String[] @db.Uuid
+  createdAt DateTime @default(now())
+  readAt DateTime?
+  confirmedAt DateTime?
+  resolvedAt DateTime?
+  @@unique([userId, organizerId, generation])
+  @@index([organizerId, resolvedAt, createdAt])
+}
+
+model PollOption {
+  calendarEntries SessionCalendarEntry[]
+  id         String           @id @default(uuid()) @db.Uuid
+  pollId     String           @db.Uuid
+  poll       Poll             @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  capacity   Int?
+  label      String           @db.VarChar(200)
+  position   Int
+  startsAt   DateTime?
+  endsAt     DateTime?
+  validatedAt DateTime? @default(now())
+  notificationUpdatedAt DateTime @default(now()) @updatedAt
+  marks      SessionMark[]
+  selections PollVoteOption[]
+
+  @@unique([pollId, label])
+  @@unique([id, pollId])
+  @@unique([pollId, position])
+}
+
+enum SessionCalendarStatus {
+  UPCOMING
+  COMPLETED
+  CANCELLED
+}
+
+model SessionCalendarEntry {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  sessionId String @db.Uuid
+  selectedSlotId String? @db.Uuid
+  status SessionCalendarStatus @default(UPCOMING)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  session Poll @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  selectedSlot PollOption? @relation(fields: [selectedSlotId, sessionId], references: [id, pollId], onDelete: Cascade)
+  @@unique([userId, sessionId])
+  @@index([sessionId])
+}
+
+model PollVote {
+  id        String           @id @default(uuid()) @db.Uuid
+  pollId    String           @db.Uuid
+  poll      Poll             @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  userId    String           @db.Uuid
+  user      User             @relation(fields: [userId], references: [id], onDelete: Restrict)
+  createdAt DateTime         @default(now())
+  options   PollVoteOption[]
+
+  @@unique([pollId, userId])
+  @@unique([id, pollId])
+  @@index([userId, pollId])
+}
+
+model PollVoteOption {
+  voteId     String           @db.Uuid
+  optionId   String           @db.Uuid
+  pollId     String           @db.Uuid
+  vote       PollVote         @relation(fields: [voteId, pollId], references: [id, pollId], onDelete: Cascade)
+  option     PollOption       @relation(fields: [optionId, pollId], references: [id, pollId], onDelete: Cascade)
+  attendance AttendanceStatus @default(NON_VERIFIE)
+  version    Int              @default(0)
+  edits      AttendanceEdit[]
+
+  @@id([voteId, optionId])
+  @@index([optionId, pollId])
+}
+
+model AttendanceEdit {
+  id        String           @id @default(uuid()) @db.Uuid
+  voteId    String           @db.Uuid
+  optionId  String           @db.Uuid
+  selection PollVoteOption   @relation(fields: [voteId, optionId], references: [voteId, optionId], onDelete: Restrict, map: "AttendanceEdit_selection_fkey")
+  actorId   String           @db.Uuid
+  actor     User             @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  before    AttendanceStatus
+  after     AttendanceStatus
+  version   Int
+  createdAt DateTime         @default(now())
+
+  @@unique([voteId, optionId, version])
+  @@index([voteId, createdAt])
+}
+
+model AbsenceState {
+  userId     String @id @db.Uuid
+  user       User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  total      Int    @default(0)
+  generation Int    @default(0)
+}
+
+model AbsenceAlert {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @db.Uuid
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  generation Int
+  groupName  String
+  createdAt  DateTime  @default(now())
+  readAt     DateTime?
+  resolvedAt DateTime?
+
+  @@unique([userId, generation])
+  @@index([resolvedAt, readAt, createdAt])
+}
+
+// Frozen approved USER membership at publication; later changes are explicit and audited.
+model SessionParticipant {
+  pollId             String                  @db.Uuid
+  userId             String                  @db.Uuid
+  poll               Poll                    @relation(fields: [pollId], references: [id], onDelete: Restrict)
+  user               User                    @relation(fields: [userId], references: [id], onDelete: Restrict)
+  included           Boolean                 @default(true)
+  version            Int                     @default(0)
+  createdAt          DateTime                @default(now())
+  absenceConfirmedAt DateTime?
+  reportOpenedAt     DateTime?
+  reportResolvedAt   DateTime?
+  marks              SessionMark[]
+  edits              SessionAttendanceEdit[]
+
+  @@id([pollId, userId])
+  @@index([userId, included])
+  @@index([reportResolvedAt, reportOpenedAt])
+}
+
+model SessionMark {
+  pollId      String             @db.Uuid
+  userId      String             @db.Uuid
+  optionId    String             @db.Uuid
+  participant SessionParticipant @relation(fields: [pollId, userId], references: [pollId, userId], onDelete: Restrict)
+  option      PollOption         @relation(fields: [optionId, pollId], references: [id, pollId], onDelete: Restrict)
+  attendance  AttendanceStatus   @default(NON_VERIFIE)
+  version     Int                @default(0)
+
+  @@id([pollId, userId, optionId])
+  @@index([optionId, pollId])
+}
+
+model SessionAttendanceEdit {
+  id          String             @id @default(uuid()) @db.Uuid
+  pollId      String             @db.Uuid
+  userId      String             @db.Uuid
+  participant SessionParticipant @relation(fields: [pollId, userId], references: [pollId, userId], onDelete: Restrict)
+  actorId     String             @db.Uuid
+  actor       User               @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  optionId    String?            @db.Uuid
+  action      String             @db.VarChar(32)
+  before      String             @db.VarChar(32)
+  after       String             @db.VarChar(32)
+  version     Int
+  createdAt   DateTime           @default(now())
+
+  @@index([pollId, userId, createdAt])
+}
+
+model AdmissionDecision {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  actorId String @db.Uuid
+  status AccountStatus
+  createdAt DateTime @default(now())
+  user User @relation("AdmissionSubject", fields: [userId], references: [id], onDelete: Restrict)
+  actor User @relation("AdmissionActor", fields: [actorId], references: [id], onDelete: Restrict)
+  @@index([userId, createdAt])
+}
+
+model NotificationPreference {
+  userId String @id @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  enabled Boolean @default(true)
+  messagesEnabled Boolean @default(true)
+  pollsEnabled Boolean @default(true)
+  sessionRemindersEnabled Boolean @default(true)
+}
+
+model NotificationEvent {
+  messageId String @id @db.Uuid
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  recipientIds String[] @db.Uuid
+  createdAt DateTime @default(now())
+  processedAt DateTime?
+  @@index([processedAt, createdAt])
+}
+
+model Notification {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  groupId String @db.Uuid
+  group Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  type String @db.VarChar(32)
+  title String @db.VarChar(200)
+  body String @db.VarChar(500)
+  entityId String @db.Uuid
+  optionId String? @db.Uuid
+  sourceKey String @db.VarChar(250)
+  createdAt DateTime @default(now())
+  readAt DateTime?
+  expiresAt DateTime
+  pushDeliveries PushDelivery[]
+  @@unique([userId, sourceKey])
+  @@index([userId, readAt, createdAt, id])
+}
+
+model PushSubscription {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessionId String @db.Uuid
+  session RefreshSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  endpointHash String @unique @db.VarChar(64)
+  endpoint String @db.VarChar(2048)
+  p256dh String @db.VarChar(150)
+  auth String @db.VarChar(100)
+  binding String @default(uuid()) @db.Uuid
+  language String @default("fr") @db.VarChar(2)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deliveries PushDelivery[]
+  @@index([userId, sessionId])
+}
+
+model PushDelivery {
+  id String @id @default(uuid()) @db.Uuid
+  notificationId String @db.Uuid
+  notification Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  subscriptionId String @db.Uuid
+  subscription PushSubscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  status String @default("PENDING") @db.VarChar(16)
+  attempts Int @default(0)
+  nextAttemptAt DateTime @default(now())
+  leaseUntil DateTime?
+  sentAt DateTime?
+  @@unique([notificationId, subscriptionId])
+  @@index([status, nextAttemptAt, leaseUntil])
+}
+
+model SessionReminderDelivery {
+  id String @id @default(uuid()) @db.Uuid
+  sessionId String @db.Uuid
+  session Poll @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  optionId String @db.Uuid
+  userId String @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reminderType String @db.VarChar(16)
+  startsAt DateTime
+  scheduledFor DateTime
+  sentAt DateTime?
+  status String @default("PENDING") @db.VarChar(16)
+  @@unique([optionId, userId, reminderType, startsAt])
+  @@index([status, scheduledFor])
+}
+
+model ModerationReport {
+  id String @id @default(uuid()) @db.Uuid
+  reporterId String @db.Uuid
+  messageId String @db.Uuid
+  reason String @db.VarChar(500)
+  status String @default("OPEN") @db.VarChar(16)
+  resolvedAt DateTime?
+  createdAt DateTime @default(now())
+  @@index([status, createdAt, id])
+}

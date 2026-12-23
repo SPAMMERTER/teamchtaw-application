@@ -1,0 +1,23 @@
+.card:global(.poll-card) { min-width:0; width:100%; padding:18px; border:1px solid var(--line); border-radius:18px; background:var(--surface); color:var(--ink); box-shadow:0 5px 18px #4c1d9508; overflow-wrap:anywhere; }
+.card[data-can-view-votes="true"] { cursor:pointer; }
+.card>h3 { margin:10px 0; font-size:1.05rem; line-height:1.5; white-space:normal; }
+.card>p { white-space:normal; }
+.card :global(.eyebrow) { display:flex; align-items:center; gap:7px; color:var(--primary); font-size:.66rem; letter-spacing:.08em; }
+.card :global(.poll-options) { display:grid; gap:9px; margin:14px 0 10px; }
+.card .option { position:relative; display:grid; gap:6px; width:100%; min-width:0; min-height:58px; padding:12px; border:1px solid var(--line); border-radius:13px; background:var(--surface-alt); color:var(--ink); text-align:left; overflow:hidden; }
+.card .option:global(.selected) { border-color:var(--primary); box-shadow:inset 0 0 0 1px var(--primary); }
+.card .option:disabled { opacity:1; cursor:default; }
+.card :global(.poll-progress) { position:absolute; inset:0 auto 0 0; background:color-mix(in srgb,var(--primary) 13%,transparent); pointer-events:none; }
+.card :global(.poll-label) { position:relative; z-index:1; display:flex; align-items:flex-start; justify-content:space-between; gap:8px; min-width:0; font-size:.85rem; white-space:normal; }
+.card :global(.poll-label)>span { display:flex; align-items:flex-start; gap:8px; min-width:0; overflow-wrap:anywhere; }
+.card :global(.poll-label)>b { flex-shrink:0; font-size:.7rem; font-weight:600; white-space:normal; max-width:45%; }
+.card :global(.session-option-text) { min-width:0; }
+.card :global(.session-option-text)>small { display:block; font-size:.7rem; line-height:1.6; color:var(--muted); white-space:normal; margin-top:4px; }
+.card :global(.radio-dot),.card :global(.poll-label) svg { flex-shrink:0; margin-top:2px; }
+.optionStats { position:relative; z-index:1; color:var(--muted); font-size:.68rem; line-height:1.5; }
+.caption { font-size:.68rem; line-height:1.6; color:var(--muted); margin:10px 0; }
+.footer { flex-wrap:wrap; gap:9px; margin-top:12px; }
+.footer>span { flex:1 1 110px; }
+.footer button { min-height:40px; }
+@media(max-width:480px) { .card:global(.poll-card) { padding:13px; border-radius:15px; } .card :global(.poll-label) { flex-wrap:wrap; } .card :global(.poll-label)>b { max-width:100%; } }
+@media(prefers-reduced-motion:no-preference) { .card :global(.poll-progress) { transition:width .25s ease; } .option { transition:border-color .15s ease,box-shadow .15s ease; } }

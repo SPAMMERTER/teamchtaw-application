@@ -1,0 +1,30 @@
+import { test, expect } from "@playwright/test";
+import { fixture } from "./fixtures";
+for (const theme of ["light", "dark"]) test(`student attendance cards and infinite history in ${theme}`, async ({ page }, info) => {
+  const en = theme === "dark";
+  await fixture(page, "USER", theme, en ? "en" : "fr");
+  const row = (i: number) => ({ id: String(i), question: `Training ${i}`, groupName: "Primary · Shared", optionId: `slot-${i}`, startsAt: "2020-01-01T10:00:00Z", endsAt: "2020-01-01T11:30:00Z", sortDate: new Date(Date.UTC(2020, 0, 20 - i)).toISOString(), attendanceStatus: ["PRESENT", "ABSENT", "PENDING"][i % 3] });
+  let batches = 0;
+  await page.route("**/api/v1/attendance/me/history?*", route => {
+    const params = new URL(route.request().url()).searchParams;
+    const following = params.has("cursor"); batches++;
+    if (following) expect(params.get("includeStats")).toBe("false");
+    return route.fulfill({ json: { userId: "fixture-account", items: Array.from({ length: following ? 4 : 10 }, (_, i) => row(i + (following ? 10 : 0))), hasNextPage: !following, nextCursor: following ? null : "next", ...(following ? {} : { stats: { present: 50, absent: 10 } }) } });
+  });
+  await page.goto("/app/attendance");
+  await expect(page.locator(".personal-stats .stat-card")).toHaveCount(4);
+  await expect(page.locator(".personal-stats")).toContainText("83%");
+  await expect(page.getByRole("combobox")).toHaveCount(0);
+  await expect(page.locator('input[type="date"]')).toHaveCount(0);
+  await expect(page.getByRole("listitem")).toHaveCount(10);
+  await expect(page.getByRole("listitem").nth(0)).toContainText(en ? "Present" : "Présent");
+  await expect(page.getByRole("listitem").nth(1)).toContainText("Absent");
+  await expect(page.getByRole("listitem").nth(2)).toContainText(en ? "Awaiting attendance" : "En attente de pointage");
+  await page.screenshot({ path: info.outputPath("attendance.png"), fullPage: true });
+  await page.getByRole("button", { name: en ? "Load more" : "Charger plus", exact: true }).scrollIntoViewIfNeeded();
+  await expect(page.getByRole("listitem")).toHaveCount(14);
+  await expect(page.getByText(en ? "End of history" : "Fin de l’historique")).toBeVisible();
+  expect(batches).toBe(2);
+  await expect(page.locator(".personal-stats")).toContainText("83%");
+  expect(await page.locator(".workspace-content").evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
+});

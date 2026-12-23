@@ -1,0 +1,8 @@
+.viewport { min-height: 0; overflow-anchor: none; scroll-behavior: auto; }
+.content { display: flow-root; min-width: 0; }
+.jump { align-self: center; flex-shrink: 0; margin: -48px 12px 8px; z-index: 2; border-radius: 999px; box-shadow: 0 3px 16px #0002; max-width: calc(100% - 24px); }
+.photo { width: 320px; max-width: 100%; aspect-ratio: 4 / 3; max-height: 240px; }
+.photo :global(img) { width: 100%; height: 100%; object-fit: cover; }
+.focused :global(.bubble) { animation: focus-poll 3s ease-out; }
+@keyframes focus-poll { 0%, 35% { box-shadow: 0 0 0 3px #a879ed; } 100% { box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { .focused :global(.bubble) { animation-timing-function: steps(1, end); } }
